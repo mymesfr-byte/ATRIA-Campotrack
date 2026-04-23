@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Campo Track · Araña Roja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2D6A4F;
+    --green-light: #52B788;
+    --green-pale: #D8F3DC;
+    --orange: #E76F51;
+    --orange-light: #F4A261;
+    --cream: #F8F4EE;
+    --dark: #1B1F1A;
+    --mid: #4A5240;
+    --muted: #8A9180;
+    --white: #FFFFFF;
+    --border: #D4D9CC;
+    --shadow: 0 2px 12px rgba(27,31,26,0.10);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--green);
+    color: var(--white);
+    padding: 12px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(27,31,26,0.18);
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-logo {
+    height: 44px;
+    width: auto;
+    border-radius: 6px;
+    background: white;
+    padding: 3px 6px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .header-text .subtitle {
+    font-size: 11px;
+    opacity: 0.75;
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+  .step-pill {
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 20px; }
+  .screen.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon {
+    width: 28px; height: 28px;
+    background: var(--green-pale);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mid);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  select, input[type="text"], input[type="date"], textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    background: var(--cream);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 14px;
+  }
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--green-light);
+    background: var(--white);
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5240' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    margin-bottom: 10px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--green);
+    color: var(--white);
+    box-shadow: 0 4px 16px rgba(45,106,79,0.30);
+  }
+  .btn-secondary {
+    background: var(--white);
+    color: var(--green);
+    border: 2px solid var(--green);
+  }
+  .btn-danger {
+    background: var(--orange);
+    color: var(--white);
+    box-shadow: 0 4px 16px rgba(231,111,81,0.25);
+  }
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 8px;
+    width: auto;
+    margin-bottom: 0;
+  }
+
+  /* ── TREE TABLE ── */
+  .tree-header {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 1fr 1fr;
+    gap: 6px;
+    padding: 8px 6px;
+    background: var(--green);
+    border-radius: 10px 10px 0 0;
+    margin-bottom: 0;
+  }
+  .tree-header span {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tree-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 1fr 1fr;
+    gap: 6px;
+    padding: 8px 6px;
+    background: var(--white);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .tree-row:last-child { border-radius: 0 0 10px 10px; }
+  .tree-row:nth-child(even) { background: #F5F8F4; }
+  .tree-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--green);
+    text-align: center;
+    background: var(--green-pale);
+    border-radius: 6px;
+    padding: 4px 0;
+  }
+  .tree-row input[type="number"] {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 14px;
+    font-family: 'DM Mono', monospace;
+    text-align: center;
+    background: var(--cream);
+    color: var(--dark);
+    outline: none;
+    margin-bottom: 0;
+    -moz-appearance: textfield;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .tree-row input[type="number"]::-webkit-inner-spin-button,
+  .tree-row input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .tree-row input[type="number"]:focus {
+    border-color: var(--green-light);
+    background: var(--white);
+  }
+  .tree-row input[type="number"].has-value {
+    border-color: var(--green-light);
+    background: #EBF7F0;
+  }
+
+  /* ── TOGGLE BUTTONS (Aros) ── */
+  .toggle-group { display: flex; gap: 4px; }
+  .toggle-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .toggle-btn.active-oc {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+    font-weight: 700;
+  }
+  .toggle-btn.active-lb {
+    background: var(--green-pale);
+    border-color: var(--green-light);
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  /* ── SUMMARY ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .summary-item {
+    background: var(--green-pale);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .summary-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+  }
+  .summary-item .lbl {
+    font-size: 11px;
+    color: var(--mid);
+    margin-top: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .alert-box {
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-green { background: var(--green-pale); color: var(--green); }
+  .alert-orange { background: #FEF0E8; color: #C05A30; }
+  .alert-red { background: #FFEBE8; color: #C0392B; }
+
+  /* ── SUCCESS ── */
+  .success-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--green-pale);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 20px;
+  }
+  .success-screen h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .success-screen p { color: var(--muted); font-size: 14px; margin-bottom: 30px; }
+
+  /* ── CONFIG PANEL ── */
+  .config-section {
+    background: #EAF2EC;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    border: 1px dashed var(--green-light);
+  }
+  .config-section h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tag-remove {
+    color: var(--orange);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input { flex: 1; margin-bottom: 0; }
+
+  /* ── NAVIGATION ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    z-index: 200;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: color 0.15s;
+  }
+  .nav-item.active { color: var(--green); }
+  .nav-item .nav-icon { font-size: 20px; }
+
+  body { padding-bottom: 80px; }
+
+  /* ── LOADING ── */
+  .loading {
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .info-badge {
+    background: var(--green-pale);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  textarea { resize: none; min-height: 80px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-row">
+    <div class="header-left">
+      <div class="header-text">
+        <h1>🌿 ATRIA CampoTrack</h1>
+        <div class="subtitle">ARAÑA ROJA · CÍTRICOS</div>
+      </div>
+    </div>
+    <div class="step-pill" id="stepIndicator">Inicio</div>
+  </div>
+</div>
+
+<!-- NAV BAR -->
+<div class="nav-bar">
+  <div class="nav-item active" id="nav-form" onclick="showNav('form')">
+    <span class="nav-icon">📋</span>Muestreo
+  </div>
+  <div class="nav-item" id="nav-historial" onclick="showNav('historial')">
+    <span class="nav-icon">📊</span>Historial
+  </div>
+  <div class="nav-item" id="nav-config" onclick="showNav('config')">
+    <span class="nav-icon">⚙️</span>Config
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- SCREEN: FORM -->
+<!-- ═══════════════════════════════════ -->
+<div class="screen active" id="screen-form">
+
+  <!-- PASO 1: Cabecera -->
+  <div class="card" id="step1">
+    <div class="card-title"><div class="icon">👤</div> Datos del muestreo</div>
+
+    <label>Técnico</label>
+    <select id="tecnico">
+      <option value="">— Selecciona técnico —</option>
+    </select>
+
+    <label>Fecha</label>
+    <input type="date" id="fecha">
+
+    <label>Parcela</label>
+    <select id="parcela">
+      <option value="">— Selecciona parcela —</option>
+    </select>
+
+    <label>Especie fitoseido aplicado</label>
+    <select id="fitoseido">
+      <option value="">— Ninguno / No aplicado —</option>
+      <option value="Amblyseius andersoni">A. andersoni</option>
+      <option value="Neoseiulus californicus">N. californicus</option>
+      <option value="Phytoseiulus persimilis">P. persimilis</option>
+    </select>
+
+    <button class="btn btn-primary" onclick="goToStep2()">
+      Siguiente → Registrar árboles
+    </button>
+  </div>
+
+  <!-- PASO 2: Tabla árboles -->
+  <div class="card" id="step2" style="display:none">
+    <div class="card-title"><div class="icon">🌳</div> Árboles muestreados</div>
+    <div class="info-badge">Toca los aros para marcar ocupado (🔴) o libre (🟢)</div>
+
+    <div class="tree-header">
+      <span>Árbol</span>
+      <span>Aro 1</span>
+      <span>Aro 2</span>
+      <span>Hjs. araña</span>
+      <span>Hjs. Fitoseid.</span>
+    </div>
+    <div id="treeRows"></div>
+
+    <div style="margin-top:14px;">
+      <label>Observaciones / Notas</label>
+      <textarea id="notas" placeholder="Ej: Valoración fruta, incidencias..."></textarea>
+    </div>
+
+    <button class="btn btn-secondary" onclick="goToStep1()" style="margin-top:4px">← Atrás</button>
+    <button class="btn btn-primary" onclick="goToSummary()">Ver resumen →</button>
+  </div>
+
+  <!-- PASO 3: Resumen -->
+  <div class="card" id="step3" style="display:none">
+    <div class="card-title"><div class="icon">📊</div> Resumen del muestreo</div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div id="alertBox"></div>
+    <div id="summaryDetail" style="font-size:13px; color:var(--mid); margin-bottom:16px;"></div>
+
+    <button class="btn btn-secondary" onclick="goToStep2()" style="margin-bottom:10px">← Editar datos</button>
+    <button class="btn btn-primary" id="btnEnviar" onclick="enviarDatos()">
+      ✅ Guardar en Google Sheets
+    </button>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- SCREEN: HISTORIAL -->
+<!-- ═══════════════════════════════════ -->
+<div class="screen" id="screen-historial">
+  <div class="card">
+    <div class="card-title"><div class="icon">📅</div> Últimos muestreos</div>
+    <div id="historialList">
+      <p style="color:var(--muted); font-size:14px; text-align:center; padding:20px 0">
+        Los muestreos guardados aparecerán aquí.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- SCREEN: CONFIG -->
+<!-- ═══════════════════════════════════ -->
+<div class="screen" id="screen-config">
+  <div class="card">
+    <div class="card-title"><div class="icon">🔗</div> Conexión Google Sheets</div>
+
+    <div class="config-section">
+      <h3>⚠️ Configuración requerida</h3>
+      <p style="font-size:13px; color:var(--mid); line-height:1.5; margin-bottom:12px">
+        Para guardar datos en Google Sheets necesitas configurar un <strong>Script ID</strong> de Google Apps Script. Sigue las instrucciones abajo.
+      </p>
+      <label>Script Web App URL</label>
+      <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn btn-primary btn-sm" onclick="saveScriptUrl()">💾 Guardar URL</button>
+    </div>
+
+    <div style="background:#FFF8E7; border-radius:10px; padding:14px; font-size:13px; line-height:1.8; color:var(--mid); border: 1px solid #FFE08A; margin-bottom:16px">
+      <strong style="color:#B07D00">📋 Pasos para configurar Google Sheets:</strong><br>
+      1. Crea una hoja de cálculo en Google Sheets<br>
+      2. Ve a <strong>Extensiones → Apps Script</strong><br>
+      3. Pega el código del script (ver abajo)<br>
+      4. Despliega como <strong>Web App</strong> (acceso: cualquiera)<br>
+      5. Copia la URL y pégala arriba
+    </div>
+
+    <button class="btn btn-secondary btn-sm" onclick="copyScript()">📄 Copiar código del script</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon">👥</div> Técnicos</div>
+    <div class="tag-list" id="tecnicoTags"></div>
+    <div class="add-row">
+      <input type="text" id="newTecnico" placeholder="Nombre del técnico">
+      <button class="btn btn-primary btn-sm" onclick="addTecnico()">+ Añadir</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon">🗺️</div> Parcelas</div>
+    <div class="tag-list" id="parcelaTags"></div>
+    <div class="add-row">
+      <input type="text" id="newParcela" placeholder="Nombre de parcela">
+      <button class="btn btn-primary btn-sm" onclick="addParcela()">+ Añadir</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon">🌡️</div> Umbrales de alerta</div>
+    <label>% aros ocupados para ALERTA (naranja)</label>
+    <input type="text" id="umbralNaranja" value="30" style="margin-bottom:10px">
+    <label>% aros ocupados para PELIGRO (rojo)</label>
+    <input type="text" id="umbralRojo" value="50">
+    <button class="btn btn-primary btn-sm" onclick="saveUmbrales()" style="margin-top:4px">💾 Guardar umbrales</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+const NUM_TREES = 10;
+
+let state = {
+  tecnicos: JSON.parse(localStorage.getItem('tecnicos') || '["Ana García","Pedro López","María Ruiz"]'),
+  parcelas: JSON.parse(localStorage.getItem('parcelas') || '["Parcela Norte","Parcela Sur","Parcela Este","Finca Vieja"]'),
+  scriptUrl: localStorage.getItem('scriptUrl') || '',
+  umbralNaranja: parseInt(localStorage.getItem('umbralNaranja') || '30'),
+  umbralRojo: parseInt(localStorage.getItem('umbralRojo') || '50'),
+  historial: JSON.parse(localStorage.getItem('historial') || '[]'),
+  trees: Array.from({length: NUM_TREES}, () => ({ aro1: 0, aro2: 0, hojasArana: '', hojasFito: '' }))
+};
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init() {
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('fecha').value = today;
+
+  renderSelects();
+  renderTreeRows();
+  renderConfigTags();
+  renderHistorial();
+
+  // Load saved script URL
+  if (state.scriptUrl) document.getElementById('scriptUrl').value = state.scriptUrl;
+  document.getElementById('umbralNaranja').value = state.umbralNaranja;
+  document.getElementById('umbralRojo').value = state.umbralRojo;
+}
+
+function renderSelects() {
+  const tecSelect = document.getElementById('tecnico');
+  const parSelect = document.getElementById('parcela');
+  const currTec = tecSelect.value;
+  const currPar = parSelect.value;
+
+  tecSelect.innerHTML = '<option value="">— Selecciona técnico —</option>' +
+    state.tecnicos.map(t => `<option value="${t}" ${t===currTec?'selected':''}>${t}</option>`).join('');
+  parSelect.innerHTML = '<option value="">— Selecciona parcela —</option>' +
+    state.parcelas.map(p => `<option value="${p}" ${p===currPar?'selected':''}>${p}</option>`).join('');
+}
+
+// ═══════════════════════════════════════
+// TREE ROWS
+// ═══════════════════════════════════════
+function renderTreeRows() {
+  const container = document.getElementById('treeRows');
+  container.innerHTML = state.trees.map((t, i) => `
+    <div class="tree-row">
+      <div class="tree-num">${i+1}</div>
+      <div class="toggle-group">
+        <div class="toggle-btn ${t.aro1===1?'active-oc':''}" onclick="toggleAro(${i},1,1)">OC</div>
+        <div class="toggle-btn ${t.aro1===0?'active-lb':''}" onclick="toggleAro(${i},1,0)">LB</div>
+      </div>
+      <div class="toggle-group">
+        <div class="toggle-btn ${t.aro2===1?'active-oc':''}" onclick="toggleAro(${i},2,1)">OC</div>
+        <div class="toggle-btn ${t.aro2===0?'active-lb':''}" onclick="toggleAro(${i},2,0)">LB</div>
+      </div>
+      <input type="number" min="0" max="999" placeholder="0"
+        value="${t.hojasArana}"
+        class="${t.hojasArana!==''?'has-value':''}"
+        oninput="updateTree(${i},'hojasArana',this.value)"
+        onblur="if(this.value!=='')this.classList.add('has-value');else this.classList.remove('has-value')">
+      <input type="number" min="0" max="999" placeholder="0"
+        value="${t.hojasFito}"
+        class="${t.hojasFito!==''?'has-value':''}"
+        oninput="updateTree(${i},'hojasFito',this.value)"
+        onblur="if(this.value!=='')this.classList.add('has-value');else this.classList.remove('has-value')">
+    </div>
+  `).join('');
+}
+
+function toggleAro(treeIdx, aroNum, val) {
+  state.trees[treeIdx][`aro${aroNum}`] = val;
+  renderTreeRows();
+}
+
+function updateTree(idx, field, val) {
+  state.trees[idx][field] = val;
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showNav(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+
+  const labels = { form: 'Muestreo', historial: 'Historial', config: 'Config' };
+  document.getElementById('stepIndicator').textContent = labels[name];
+
+  if (name === 'historial') renderHistorial();
+}
+
+function goToStep1() {
+  document.getElementById('step1').style.display = 'block';
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('step3').style.display = 'none';
+  document.getElementById('stepIndicator').textContent = 'Paso 1/3';
+  window.scrollTo(0, 0);
+}
+
+function goToStep2() {
+  const tecnico = document.getElementById('tecnico').value;
+  const fecha = document.getElementById('fecha').value;
+  const parcela = document.getElementById('parcela').value;
+
+  if (!tecnico || !fecha || !parcela) {
+    alert('Por favor completa: técnico, fecha y parcela.');
+    return;
+  }
+
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'block';
+  document.getElementById('step3').style.display = 'none';
+  document.getElementById('stepIndicator').textContent = 'Paso 2/3';
+  window.scrollTo(0, 0);
+}
+
+function goToSummary() {
+  calcSummary();
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('step3').style.display = 'block';
+  document.getElementById('stepIndicator').textContent = 'Paso 3/3';
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════
+// SUMMARY
+// ═══════════════════════════════════════
+function calcSummary() {
+  let aroOcupados = 0;
+  let totalAros = NUM_TREES * 2;
+  let totalHojasArana = 0;
+  let totalHojasFito = 0;
+  let arosPorArbol = [];
+
+  state.trees.forEach((t, i) => {
+    const occ = t.aro1 + t.aro2;
+    arosPorArbol.push(occ);
+    aroOcupados += occ;
+    totalHojasArana += parseInt(t.hojasArana || 0);
+    totalHojasFito += parseInt(t.hojasFito || 0);
+  });
+
+  const pctAros = Math.round((aroOcupados / totalAros) * 100);
+  const arbolesCon2 = arosPorArbol.filter(v => v === 2).length;
+
+  // Summary grid
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-item">
+      <div class="val">${pctAros}%</div>
+      <div class="lbl">Aros ocupados</div>
+    </div>
+    <div class="summary-item">
+      <div class="val">${aroOcupados}/${totalAros}</div>
+      <div class="lbl">Total aros</div>
+    </div>
+    <div class="summary-item">
+      <div class="val">${totalHojasArana}</div>
+      <div class="lbl">Hojas araña</div>
+    </div>
+    <div class="summary-item">
+      <div class="val">${totalHojasFito}</div>
+      <div class="lbl">Hojas fitoseid.</div>
+    </div>
+  `;
+
+  // Alert
+  let alertClass, alertMsg;
+  if (pctAros >= state.umbralRojo) {
+    alertClass = 'alert-red';
+    alertMsg = '🚨 PELIGRO: nivel alto de infestación. Intervención urgente.';
+  } else if (pctAros >= state.umbralNaranja) {
+    alertClass = 'alert-orange';
+    alertMsg = '⚠️ ALERTA: nivel moderado. Considerar tratamiento.';
+  } else {
+    alertClass = 'alert-green';
+    alertMsg = '✅ BAJO CONTROL: nivel dentro de umbral tolerable.';
+  }
+  document.getElementById('alertBox').innerHTML = `<div class="alert-box ${alertClass}">${alertMsg}</div>`;
+
+  document.getElementById('summaryDetail').innerHTML = `
+    <b>Técnico:</b> ${document.getElementById('tecnico').value} &nbsp;|&nbsp;
+    <b>Parcela:</b> ${document.getElementById('parcela').value} &nbsp;|&nbsp;
+    <b>Fecha:</b> ${document.getElementById('fecha').value}<br>
+    <b>Árboles con 2 aros ocupados:</b> ${arbolesCon2}
+  `;
+}
+
+// ═══════════════════════════════════════
+// ENVIAR A GOOGLE SHEETS
+// ═══════════════════════════════════════
+async function enviarDatos() {
+  const scriptUrl = state.scriptUrl;
+
+  const payload = {
+    tecnico: document.getElementById('tecnico').value,
+    fecha: document.getElementById('fecha').value,
+    parcela: document.getElementById('parcela').value,
+    fitoseido: document.getElementById('fitoseido').value || 'Ninguno',
+    notas: document.getElementById('notas').value,
+    arboles: state.trees.map((t, i) => ({
+      arbol: i + 1,
+      aro1: t.aro1,
+      aro2: t.aro2,
+      hojasArana: parseInt(t.hojasArana || 0),
+      hojasFito: parseInt(t.hojasFito || 0)
+    }))
+  };
+
+  // Save to local historial always
+  saveToHistorial(payload);
+
+  if (!scriptUrl) {
+    alert('⚠️ No tienes configurada la URL de Google Sheets.\nLos datos se han guardado localmente.\n\nVe a Configuración para conectar Google Sheets.');
+    showSuccess(false);
+    return;
+  }
+
+  const btn = document.getElementById('btnEnviar');
+  btn.innerHTML = '<span class="loading"><div class="spinner"></div> Enviando...</span>';
+  btn.disabled = true;
+
+  try {
+    const response = await fetch(scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    showSuccess(true);
+  } catch (err) {
+    alert('Error al enviar. Datos guardados localmente.\n' + err.message);
+    showSuccess(false);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '✅ Guardar en Google Sheets';
+}
+
+function showSuccess(online) {
+  document.getElementById('step3').innerHTML = `
+    <div class="success-screen">
+      <div class="success-icon">✅</div>
+      <h2>¡Muestreo guardado!</h2>
+      <p>${online ? 'Datos enviados a Google Sheets y guardados localmente.' : 'Guardado localmente. Configura Google Sheets para sincronizar.'}</p>
+      <button class="btn btn-primary" onclick="nuevoMuestreo()">📋 Nuevo muestreo</button>
+      <button class="btn btn-secondary" onclick="showNav('historial')">📊 Ver historial</button>
+    </div>
+  `;
+  window.scrollTo(0, 0);
+}
+
+function nuevoMuestreo() {
+  // Reset trees
+  state.trees = Array.from({length: NUM_TREES}, () => ({ aro1: 0, aro2: 0, hojasArana: '', hojasFito: '' }));
+  document.getElementById('notas').value = '';
+  document.getElementById('fitoseido').value = '';
+
+  document.getElementById('step3').innerHTML = '';
+
+  // Rebuild step3
+  document.getElementById('step3').outerHTML = `<div class="card" id="step3" style="display:none">
+    <div class="card-title"><div class="icon">📊</div> Resumen del muestreo</div>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div id="alertBox"></div>
+    <div id="summaryDetail" style="font-size:13px; color:var(--mid); margin-bottom:16px;"></div>
+    <button class="btn btn-secondary" onclick="goToStep2()" style="margin-bottom:10px">← Editar datos</button>
+    <button class="btn btn-primary" id="btnEnviar" onclick="enviarDatos()">✅ Guardar en Google Sheets</button>
+  </div>`;
+
+  goToStep1();
+  renderTreeRows();
+}
+
+// ═══════════════════════════════════════
+// HISTORIAL LOCAL
+// ═══════════════════════════════════════
+function saveToHistorial(payload) {
+  state.historial.unshift({ ...payload, ts: new Date().toISOString() });
+  if (state.historial.length > 50) state.historial.pop();
+  localStorage.setItem('historial', JSON.stringify(state.historial));
+}
+
+function renderHistorial() {
+  const container = document.getElementById('historialList');
+  if (!state.historial.length) {
+    container.innerHTML = '<p style="color:var(--muted); font-size:14px; text-align:center; padding:20px 0">Los muestreos guardados aparecerán aquí.</p>';
+    return;
+  }
+
+  container.innerHTML = state.historial.slice(0, 20).map(h => {
+    const totalAros = h.arboles.reduce((s, a) => s + a.aro1 + a.aro2, 0);
+    const pct = Math.round((totalAros / (NUM_TREES * 2)) * 100);
+    const color = pct >= state.umbralRojo ? 'var(--orange)' : pct >= state.umbralNaranja ? '#E8A020' : 'var(--green)';
+    return `
+      <div style="border-bottom:1px solid var(--border); padding:12px 0; display:flex; justify-content:space-between; align-items:center">
+        <div>
+          <div style="font-weight:600; font-size:14px">${h.parcela}</div>
+          <div style="font-size:12px; color:var(--muted)">${h.fecha} · ${h.tecnico}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'DM Mono',monospace; font-size:18px; font-weight:700; color:${color}">${pct}%</div>
+          <div style="font-size:10px; color:var(--muted); text-transform:uppercase">aros ocup.</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════
+function renderConfigTags() {
+  document.getElementById('tecnicoTags').innerHTML = state.tecnicos.map(t =>
+    `<div class="tag">${t} <span class="tag-remove" onclick="removeTecnico('${t}')">×</span></div>`
+  ).join('');
+  document.getElementById('parcelaTags').innerHTML = state.parcelas.map(p =>
+    `<div class="tag">${p} <span class="tag-remove" onclick="removeParcela('${p}')">×</span></div>`
+  ).join('');
+}
+
+function addTecnico() {
+  const val = document.getElementById('newTecnico').value.trim();
+  if (!val || state.tecnicos.includes(val)) return;
+  state.tecnicos.push(val);
+  localStorage.setItem('tecnicos', JSON.stringify(state.tecnicos));
+  document.getElementById('newTecnico').value = '';
+  renderConfigTags();
+  renderSelects();
+}
+
+function removeTecnico(name) {
+  state.tecnicos = state.tecnicos.filter(t => t !== name);
+  localStorage.setItem('tecnicos', JSON.stringify(state.tecnicos));
+  renderConfigTags();
+  renderSelects();
+}
+
+function addParcela() {
+  const val = document.getElementById('newParcela').value.trim();
+  if (!val || state.parcelas.includes(val)) return;
+  state.parcelas.push(val);
+  localStorage.setItem('parcelas', JSON.stringify(state.parcelas));
+  document.getElementById('newParcela').value = '';
+  renderConfigTags();
+  renderSelects();
+}
+
+function removeParcela(name) {
+  state.parcelas = state.parcelas.filter(p => p !== name);
+  localStorage.setItem('parcelas', JSON.stringify(state.parcelas));
+  renderConfigTags();
+  renderSelects();
+}
+
+function saveScriptUrl() {
+  const url = document.getElementById('scriptUrl').value.trim();
+  state.scriptUrl = url;
+  localStorage.setItem('scriptUrl', url);
+  alert('✅ URL guardada correctamente.');
+}
+
+function saveUmbrales() {
+  state.umbralNaranja = parseInt(document.getElementById('umbralNaranja').value) || 30;
+  state.umbralRojo = parseInt(document.getElementById('umbralRojo').value) || 50;
+  localStorage.setItem('umbralNaranja', state.umbralNaranja);
+  localStorage.setItem('umbralRojo', state.umbralRojo);
+  alert('✅ Umbrales guardados.');
+}
+
+function copyScript() {
+  const script = `// CAMPO TRACK - Google Apps Script
+// Pega este código en Extensions > Apps Script de tu hoja de cálculo
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // Hoja principal (una fila por árbol)
+    let sheet = ss.getSheetByName('Muestreos');
+    if (!sheet) {
+      sheet = ss.insertSheet('Muestreos');
+      sheet.appendRow(['Fecha','Técnico','Parcela','Fitoseido','Árbol','Aro1','Aro2','Hojas Araña','Hojas Fitoseid.','Notas']);
+    }
+    
+    data.arboles.forEach(a => {
+      sheet.appendRow([
+        data.fecha, data.tecnico, data.parcela, data.fitoseido,
+        a.arbol, a.aro1, a.aro2, a.hojasArana, a.hojasFito, data.notas
+      ]);
+    });
+    
+    return ContentService.createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({status:'error', msg: err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+  navigator.clipboard.writeText(script).then(() => {
+    alert('✅ Código copiado al portapapeles.\n\nVe a tu Google Sheet → Extensiones → Apps Script y pégalo.');
+  }).catch(() => {
+    prompt('Copia este código:', script);
+  });
+}
+
+// ═══════════════════════════════════════
+// START
+// ═══════════════════════════════════════
+init();
+goToStep1();
+</script>
+</body>
+</html>
